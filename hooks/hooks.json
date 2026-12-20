@@ -3,18 +3,18 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "python3 \"${CURSOR_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/scaffold_hygiene.py\" sessionStart"
+        "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${CURSOR_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/scaffold_hygiene.py\" sessionStart"
       }
     ],
     "preToolUse": [
       {
-        "command": "python3 \"${CURSOR_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/scaffold_hygiene.py\" preToolUse",
+        "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${CURSOR_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/scaffold_hygiene.py\" preToolUse",
         "matcher": "Write"
       }
     ],
     "postToolUse": [
       {
-        "command": "python3 \"${CURSOR_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/scaffold_hygiene.py\" postToolUse",
+        "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${CURSOR_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/scaffold_hygiene.py\" postToolUse",
         "matcher": "Write|StrReplace|EditNotebook"
       }
     ]

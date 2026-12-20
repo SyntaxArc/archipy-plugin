@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" SessionStart"
+            "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" SessionStart"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PreToolUse"
+            "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PreToolUse"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PostToolUse"
+            "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PostToolUse"
           }
         ]
       }

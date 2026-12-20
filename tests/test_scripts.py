@@ -193,6 +193,13 @@ class HygieneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as other:
             self.assertEqual(self._run_cursor("sessionStart", {"workspace_roots": [other]}), {})
 
+    def test_library_skips_consumer_rules_even_with_self_in_lock(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "pyproject.toml").write_text('[project]\nname = "archipy"\n', encoding="utf-8")
+            Path(root, "uv.lock").write_text('[[package]]\nname = "archipy"\n', encoding="utf-8")
+            self.assertEqual(self._run_cursor("sessionStart", {"workspace_roots": [root]}), {})
+            self.assertEqual(self._run_claude("SessionStart", {"cwd": root}), {})
+
     def test_session_start_reports_locked_archipy_version(self) -> None:
         app = self._archipy_app()
         Path(app, "uv.lock").write_text(
@@ -219,28 +226,20 @@ class HygieneTests(unittest.TestCase):
         self.assertEqual(allowed, {})
 
     def test_allows_repo_adapters(self) -> None:
-        result = subprocess.run(
-            [sys.executable, str(SCRIPTS / "scaffold_hygiene.py"), "postToolUse"],
-            cwd=ROOT,
-            input=json.dumps({"tool_input": {"path": "repositories/user/adapters/user_db_adapter.py"}}),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(result.returncode, 0)
-        self.assertIn(result.stdout, {"", "{}"})
+        payload = {"cwd": self._archipy_app(), "tool_input": {"path": "repositories/user/adapters/user_db_adapter.py"}}
+        self.assertEqual(self._run_cursor("postToolUse", payload), {})
+
+    def test_cursor_ignores_adapter_edits_outside_consumer_apps(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            payload = {"workspace_roots": [root], "tool_input": {"path": "adapters/redis_adapter.py"}}
+            self.assertEqual(self._run_cursor("postToolUse", payload), {})
+            Path(root, "pyproject.toml").write_text('[project]\nname = "ArchiPy"\n', encoding="utf-8")
+            self.assertEqual(self._run_cursor("postToolUse", payload), {})
 
     def test_warns_non_repo_adapters(self) -> None:
-        result = subprocess.run(
-            [sys.executable, str(SCRIPTS / "scaffold_hygiene.py"), "postToolUse"],
-            cwd=ROOT,
-            input=json.dumps({"tool_input": {"path": "adapters/redis_adapter.py"}}),
-            capture_output=True,
-            text=True,
-            check=False,
+        payload = self._run_cursor(
+            "postToolUse", {"cwd": self._archipy_app(), "tool_input": {"path": "adapters/redis_adapter.py"}}
         )
-        self.assertEqual(result.returncode, 0)
-        payload = json.loads(result.stdout)
         self.assertIn("additional_context", payload)
         self.assertIn("repositories/{domain}/adapters", payload["additional_context"])
         self.assertNotIn("# Architecture for ArchiPy Apps", payload["additional_context"])

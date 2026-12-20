@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import tempfile
+import tomllib
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -88,10 +89,19 @@ def _archipy_app_root(payload: dict[str, Any]) -> Path | None:
                 continue
             found_marker = True
             try:
-                if ARCHIPY_DEP_RE.search(path.read_text(encoding="utf-8", errors="ignore")):
-                    return directory
+                content = path.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
+            if marker == "pyproject.toml":
+                # The library also lists itself in uv.lock. Stop before checking other markers.
+                try:
+                    project = tomllib.loads(content).get("project")
+                except tomllib.TOMLDecodeError:
+                    project = None
+                if isinstance(project, dict) and str(project.get("name", "")).lower() == "archipy":
+                    return None
+            if ARCHIPY_DEP_RE.search(content):
+                return directory
         if found_marker or (directory / ".git").exists():
             return None
     return None
@@ -340,6 +350,8 @@ def handle_cursor_pre_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def handle_cursor_post_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
+    if not _is_archipy_app(payload):
+        return {}
     parts = _hygiene_warnings(_paths_from_payload(payload))
     if not parts:
         return {}
@@ -361,6 +373,8 @@ def handle_claude_post_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
+    if sys.version_info < (3, 14):
+        sys.exit("ArchiPy hooks require Python 3.14+. Run uv python install 3.14.")
     payload = _read_stdin()
     event = ""
     if len(sys.argv) > 1:

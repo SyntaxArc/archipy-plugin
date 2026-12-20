@@ -38,8 +38,8 @@ Before every PR that touches skills/agents/AGENTS/README:
 Run:
 
 ```bash
-python3 scripts/check_catalog.py
-python3 -m unittest discover -s tests -v
+uv run --no-project --python '>=3.14' python scripts/check_catalog.py
+uv run --no-project --python '>=3.14' python -m unittest discover -s tests -v
 ```
 
 ## Client manifest parity
@@ -63,7 +63,7 @@ Codex declares its hooks in `.codex-plugin/plugin.json`.
 
 1. Update `CHANGELOG.md` (Keep a Changelog).
 2. Bump all five JSON versions together.
-3. Run `python3 scripts/check_catalog.py` and `python3 -m unittest discover -s tests -v`.
+3. Run `uv run --no-project --python '>=3.14' python scripts/check_catalog.py` and `uv run --no-project --python '>=3.14' python -m unittest discover -s tests -v`.
 4. Open a focused PR; conventional commits (`feat`, `fix`, `docs`, `chore`, …). Merge after CI is green.
 5. Tag the merge commit `vX.Y.Z` and push the tag. `.github/workflows/release.yml` re-runs the checks, verifies the
    tag matches the manifest version, and publishes the GitHub release from the CHANGELOG section. Do not create the
@@ -71,7 +71,7 @@ Codex declares its hooks in `.codex-plugin/plugin.json`.
 
 ## Hooks
 
-Plugin hooks run `scripts/scaffold_hygiene.py` for all three clients:
+Plugin hooks use uv with Python 3.14+ to run `scripts/scaffold_hygiene.py` for all three clients:
 
 | Event | Cursor (`hooks/hooks.json`) | Claude Code (`hooks/claude-hooks.json`) | Codex (`.codex-plugin/plugin.json`) |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 {
   "name": "archipy",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "description": "Codex plugin: skills and hooks for building apps with ArchiPy",
   "author": {
     "name": "SyntaxArc"
@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" SessionStart",
+            "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" SessionStart",
             "statusMessage": "Loading ArchiPy guidance"
           }
         ]
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PreToolUse",
+            "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PreToolUse",
             "statusMessage": "Checking ArchiPy adapter paths"
           }
         ]
@@ -45,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PostToolUse",
+            "command": "uv run --quiet --offline --no-config --no-project --python '>=3.14' python -I \"${PLUGIN_ROOT}/scripts/scaffold_hygiene.py\" PostToolUse",
             "statusMessage": "Loading ArchiPy file guidance"
           }
         ]

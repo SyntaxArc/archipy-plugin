@@ -52,6 +52,9 @@ makes it worse.
 - FastAPI paths are `/api/v{n}/<collection>/{<name>_uuid}/<child-collection>/...`: kebab-case literal segments, plural
   nouns, no verbs, `UUID`-typed path params, version only in the router prefix. Flag `snake_case`/`camelCase` segments,
   `/get-x` style routes, and flat routes that drop the parent resource (**Should fix**).
+- For Keycloak MCP tools (beta, 6.5+), flag missing tool authorization, reliance on REST dependencies or
+  path names for permissions, and missing ownership checks in logic. Check that tests cover discovery
+  and invocation with insufficient scopes on each server.
 - With JWT auth (Keycloak or other), `created_by*`/`updated_by*` must come from the actor (`current_actor.id` / `act`) first, then the token subject (`user_id` / `sub`); filling
   them from a path owner uuid (`user_uuid`, `customer_uuid`, `merchant_uuid`, …), or reading the token below the service layer, is a **Must fix**.
 - `import pandas` is a **Should fix**: DataFrame code uses `polars`.

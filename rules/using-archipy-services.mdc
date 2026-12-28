@@ -37,6 +37,16 @@ Paths are hierarchical resources: `/api/v{n}/<collection>/{<resource>_uuid}/<chi
   `services/{domain}/v{n}/`. Do not repeat the version in child routes.
 - Collection root has no trailing slash (`/api/v1/users`); do not mix trailing-slash styles.
 
+## HTTP MCP tools (beta, ArchiPy 6.5+)
+
+- Use `create_keycloak_mcp(app, config.KEYCLOAK, path)` from `archipy.adapters.keycloak.mcp` once per path.
+  Keep registrations explicit. Never infer privileges from a path or expose all REST handlers automatically.
+- Protect each tool with `auth=mcp_auth(**policy)` or a FastMCP scope check. REST dependencies do not apply.
+  Keep guarded tools off STDIO, where FastMCP skips OAuth checks.
+- Resolve actor and owner with `get_authenticated_actor_and_owner()` from `archipy.adapters.keycloak.auth`.
+  Pass both to logic for delegation and stored ownership checks.
+- Test discovery and invocation on each path with allowed and denied tokens. See the [tutorial](https://syntaxarc.github.io/ArchiPy/tutorials/mcp/).
+
 ## Actor identity and audit columns (JWT auth)
 
 With any JWT-based auth (`fastapi_auth` / `grpc_auth` from `archipy.adapters.keycloak.auth`, `JWTUtils`, or another issuer) the acting principal comes

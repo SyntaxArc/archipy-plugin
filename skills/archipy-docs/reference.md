@@ -18,7 +18,7 @@ Load only the topic you need:
 |---|---|
 | Configuration and dependency injection | `reference/config.md` |
 | Adapters, entities, and unit of work | `reference/adapters.md` |
-| Services and AppUtils bootstrap | `reference/services.md` |
+| Services, AppUtils and Keycloak MCP tools (beta, 6.5+) | `reference/services.md` |
 | Health checks | `reference/health-checks.md` |
 | Helpers: utils, decorators, interceptors | `reference/helpers.md` |
 | Observability (OpenTelemetry) | `reference/observability.md` |
@@ -57,6 +57,7 @@ uv add "archipy[grpc]"      # gRPC + AppUtils create_*_grpc_app
 | `kafka`                             | Kafka producer/consumer adapters                                                |
 | `scylladb`                          | ScyllaDB / Cassandra adapter                                                    |
 | `minio`                             | MinIO / S3-compatible object storage                                            |
+| `fastapi,mcp,keycloak` | Guarded HTTP MCP servers and `mcp_auth` (beta, 6.5+) |
 | `keycloak`                          | Keycloak auth adapter + `fastapi_auth` / `grpc_auth`                                         |
 | `elasticsearch`                     | Elasticsearch adapter                                                           |
 | `elasticsearch-async`               | Async Elasticsearch adapter                                                     |

@@ -1,7 +1,7 @@
 ---
 name: archipy-docs
 description: >-
-  Answer how-to questions about ArchiPy 5.x in an app (config, DI, adapters, helpers,
+  Answer how-to questions about ArchiPy 5.x and MCP on 6.5+ in an app (config, DI, adapters, helpers,
   errors, layout, observability) from the bundled reference and live docs. Use for "how
   do I … with archipy", "which extra/adapter/decorator", or API questions.
 ---
@@ -13,12 +13,13 @@ description: >-
 1. Determine the app's installed ArchiPy major version from `pyproject.toml` or `uv.lock` when available.
 2. For version-sensitive topics (extras, observability, decorators, interceptors), consult the matching live doc first.
 3. Read `reference.md` in this skill directory (version, install, layout, and a topic index), then only the matching
-   `reference/<topic>.md`; it targets ArchiPy 5.x. For older apps, explain migration differences
+   `reference/<topic>.md`; the baseline is ArchiPy 5.x. For MCP on 6.5+, read `reference/services.md`. For older apps, explain migration differences
    instead of recommending removed APIs.
 4. Answer concisely and link the matching live doc:
 
 | Topic             | URL                                                                                                   |
 |-------------------|-------------------------------------------------------------------------------------------------------|
+| MCP tools (beta, 6.5+) | https://syntaxarc.github.io/ArchiPy/tutorials/mcp/ |
 | Docs home         | https://syntaxarc.github.io/ArchiPy/                                                                  |
 | Quickstart        | https://syntaxarc.github.io/ArchiPy/getting-started/quickstart/                                       |
 | Project structure | https://syntaxarc.github.io/ArchiPy/getting-started/project_structure/                                |

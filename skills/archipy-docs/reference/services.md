@@ -19,6 +19,63 @@ middleware/interceptors (`OTEL.IS_ENABLED` / `OTEL.TRACES_ENABLED` / `OTEL.METRI
 `rpc.server.call.duration` metrics independently. Custom gRPC interceptors: `customized_interceptors=` on the gRPC
 factories.
 
+## Keycloak MCP tools (beta, ArchiPy 6.5+)
+
+Install with `uv add "archipy[fastapi,mcp,keycloak]"`. Configure `KEYCLOAK__SERVER_URL`,
+`KEYCLOAK__REALM_NAME`, `KEYCLOAK__CLIENT_ID` and `KEYCLOAK__TOKEN_VALIDATION__EXPECTED_AUDIENCE`.
+See the [MCP tutorial](https://syntaxarc.github.io/ArchiPy/tutorials/mcp/) for host settings and client checks.
+
+After initializing global config and creating the FastAPI app above, register each path explicitly.
+
+```python
+from archipy.adapters.keycloak.auth import get_authenticated_actor_and_owner
+from archipy.adapters.keycloak.mcp import create_keycloak_mcp, mcp_auth
+from archipy.models.dtos.keycloak import KeycloakGuardPolicyDTO
+
+config = BaseConfig.global_config()
+users = create_keycloak_mcp(app, config.KEYCLOAK, "/mcp/user")
+admins = create_keycloak_mcp(app, config.KEYCLOAK, "/mcp/admin")
+policy = KeycloakGuardPolicyDTO(required_scopes=frozenset({"identity.read"}))
+
+
+@users.tool(auth=mcp_auth(**policy))
+async def identity() -> dict[str, str]:
+    """Return the caller and owner of the current request."""
+    actor, owner = get_authenticated_actor_and_owner()
+    return {
+        "actor": actor.id,
+        "actor_type": actor.type.value,
+        "owner": str(owner.owner_uuid),
+        "owner_type": owner.type.value,
+    }
+
+
+admins.tool(name="admin_identity", auth=mcp_auth(required_scopes=frozenset({"identity.admin"})))(identity)
+```
+
+Each registration calls the same function directly. FastAPI dependencies do not run for MCP calls.
+Reuse `fastapi_auth(**policy)` and `grpc_auth(**policy)` for the same checks on other transports.
+All required OAuth scopes must match. Use `required_roles` for roles and `required_permissions`
+for UMA resource and scope pairs. The `openid` scope alone grants no application privileges.
+
+For a subject check, pass `resource_type="users", resource_type_param="user_uuid"` to
+`mcp_auth` on a tool accepting a top-level `user_uuid: str`. Discovery has no arguments.
+Invocation checks the subject. Check stored ownership and delegation in the logic layer.
+
+### Check access on both paths
+
+| Application scopes | `/mcp/user` | `/mcp/admin` |
+| --- | --- | --- |
+| `identity.read` | `identity` | No tools |
+| `identity.admin` | No tools | `admin_identity` |
+| Both | `identity` | `admin_identity` |
+
+For each denied case, check both `list_tools()` and a direct call by name with
+`raise_on_error=False`. Assert that the result has `is_error` and that the handler never ran.
+For delegated requests, check the outermost actor and the owner separately. A selected
+organization owns the record even when a delegated client performs the action.
+The scope `organization:*` does not select an owner.
+
 ## REST resource paths
 
 Hierarchical, kebab-case, plural, UUID-typed parameters, version in the router prefix:

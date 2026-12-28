@@ -33,6 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The marketplace intermittently resets Lychee's HTTP/2 stream on hosted runners.
+      - name: Check Cursor Marketplace over HTTP/1.1
+        run: curl --http1.1 --fail --silent --show-error --location --retry 3 --max-time 30 --output /dev/null https://cursor.com/marketplace
       - name: Check markdown links
         uses: lycheeverse/lychee-action@v2
         with:
@@ -40,6 +43,7 @@ jobs:
           args: >-
             --verbose
             --no-progress
+            --exclude '^https://cursor\.com/marketplace$'
             README.md
             AGENTS.md
             CONTRIBUTING.md

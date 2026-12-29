@@ -52,6 +52,9 @@ makes it worse.
 - FastAPI paths are `/api/v{n}/<collection>/{<name>_uuid}/<child-collection>/...`: kebab-case literal segments, plural
   nouns, no verbs, `UUID`-typed path params, version only in the router prefix. Flag `snake_case`/`camelCase` segments,
   `/get-x` style routes, and flat routes that drop the parent resource (**Should fix**).
+- For MCP resources and prompts, verify version support 6.6.0+, explicit policies, URI and prompt target
+  checks, owner isolation, delegated actor auditing and private caches. Check direct access after transforms
+  even if discovery hides a component. Flag identity stored in session state.
 - For Keycloak MCP tools (beta, 6.5+), flag missing tool authorization, reliance on REST dependencies or
   path names for permissions, and missing ownership checks in logic. Check that tests cover discovery
   and invocation with insufficient scopes on each server.

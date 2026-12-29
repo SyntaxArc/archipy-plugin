@@ -98,3 +98,35 @@ any path owner uuid (customer, merchant, admin, user… — that is the resource
 Literal segments are kebab-case (`ad-groups`); path parameter names stay `snake_case` Python identifiers. No verbs in
 paths; the logic verifies each parent owns its child.
 
+
+## Keycloak resources and prompts (beta, 6.6.0+)
+
+Verify the installed ArchiPy version supports component authorization before generating this code.
+Use the guarded HTTP server and a shared KeycloakGuardPolicyDTO from the app.
+
+```python
+from fastmcp import Context
+from fastmcp.dependencies import CurrentContext
+from archipy.adapters.keycloak.auth import get_authenticated_actor_and_owner
+from archipy.adapters.keycloak.mcp import mcp_auth
+
+guard = mcp_auth(**policy, resource_type="users", resource_type_param="user_uuid")
+
+
+@users.resource("profiles://users/{user_uuid}", auth=guard)
+async def profile(user_uuid: str, ctx: Context = CurrentContext()) -> str:
+    await ctx.debug("Reading an authorized profile")
+    actor, owner = get_authenticated_actor_and_owner()
+    return await profile_logic.read_summary(user_uuid, actor=actor, owner=owner)
+
+
+@users.prompt(auth=guard)
+async def summarize(user_uuid: str) -> str:
+    return f"Summarize profiles://users/{user_uuid}."
+```
+
+For fixed resources use `auth=mcp_auth(**policy)` without a target parameter.
+Filter rows by verified owner in the logic layer. Record the actor separately for auditing.
+Use CurrentContext for request operations. Never retain identity in session state.
+Guarded resource reads set private cache scope and zero TTL. Disable shared caches for personalized results.
+Test listing and direct reads or renders with own, foreign and missing targets. Repeat after transforms.

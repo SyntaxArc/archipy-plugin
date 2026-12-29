@@ -18,7 +18,7 @@ Load only the topic you need:
 |---|---|
 | Configuration and dependency injection | `reference/config.md` |
 | Adapters, entities, and unit of work | `reference/adapters.md` |
-| Services, AppUtils and Keycloak MCP tools (beta, 6.5+) | `reference/services.md` |
+| Services, AppUtils and Keycloak MCP tools (6.5+), resources, prompts and context (6.6.0+, beta) | `reference/services.md` |
 | Health checks | `reference/health-checks.md` |
 | Helpers: utils, decorators, interceptors | `reference/helpers.md` |
 | Observability (OpenTelemetry) | `reference/observability.md` |

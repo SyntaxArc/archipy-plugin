@@ -39,6 +39,10 @@ Paths are hierarchical resources: `/api/v{n}/<collection>/{<resource>_uuid}/<chi
 
 ## HTTP MCP tools (beta, ArchiPy 6.5+)
 
+- In ArchiPy 6.6.0+, apply `mcp_auth` to resources, URI templates and prompts too. Match the exact URI or prompt
+  parameter with `resource_type_param`. Use `CurrentContext()` for request operations and resolve actor and
+  owner with `get_authenticated_actor_and_owner()`. Keep personalized responses out of shared caches.
+
 - Use `create_keycloak_mcp(app, config.KEYCLOAK, path)` from `archipy.adapters.keycloak.mcp` once per path.
   Keep registrations explicit. Never infer privileges from a path or expose all REST handlers automatically.
 - Protect each tool with `auth=mcp_auth(**policy)` or a FastMCP scope check. REST dependencies do not apply.

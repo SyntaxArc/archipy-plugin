@@ -19,7 +19,7 @@ description: >-
 
 | Topic             | URL                                                                                                   |
 |-------------------|-------------------------------------------------------------------------------------------------------|
-| MCP tools (beta, 6.5+) | https://syntaxarc.github.io/ArchiPy/tutorials/mcp/ |
+| MCP tools (6.5+), resources, prompts and context (6.6.0+, beta) | https://syntaxarc.github.io/ArchiPy/tutorials/mcp/ |
 | Docs home         | https://syntaxarc.github.io/ArchiPy/                                                                  |
 | Quickstart        | https://syntaxarc.github.io/ArchiPy/getting-started/quickstart/                                       |
 | Project structure | https://syntaxarc.github.io/ArchiPy/getting-started/project_structure/                                |
